@@ -4,7 +4,7 @@ import "./tailwind.css";
 export const metadata = {
   title: "TechHaven — Electronics & showroom",
   description:
-    "Explore headphones, phones and computers. Compare specifications and order for showroom collection.",
+    "Explore headphones, phones and computers. Discover product specifications, offers and showroom information.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

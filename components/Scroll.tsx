@@ -34,24 +34,7 @@ export function Scroll({ page }: { page: string }) {
             scrollTrigger: { start: 0, end: "max", scrub: true },
           });
           if (page !== "home") return;
-          gsap.to(".art", {
-            yPercent: 12,
-            scrollTrigger: {
-              trigger: ".hero",
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-            },
-          });
-          gsap.to(".intro", {
-            opacity: 0,
-            scrollTrigger: {
-              trigger: ".hero",
-              start: "30% top",
-              end: "85% top",
-              scrub: true,
-            },
-          });
+          if (!document.querySelector(".story")) return;
           document.querySelectorAll(".products,.cat,.section").forEach((el) => {
             gsap.from(el.children, {
               y: 20,
@@ -89,10 +72,10 @@ export function Scroll({ page }: { page: string }) {
                   ".story",
                   {
                     backgroundColor: [
-                      "#19253b",
-                      "#1e3458",
-                      "#13213b",
-                      "#090b12",
+                      "#263d2b",
+                      "#415638",
+                      "#253b30",
+                      "#13251b",
                     ][i],
                   },
                   i + 0.2,

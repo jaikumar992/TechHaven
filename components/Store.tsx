@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
@@ -19,33 +18,27 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { paths, route, title, product } from "../lib/shared";
 import { useShop } from "./state";
 import { Button } from "./ui/button";
-import { Hero, Home, Categories, Brands } from "./Home";
+import { Home, Categories, Brands } from "./Home";
 import { Details, Grid } from "./Products";
-import { Cart, Account } from "./Commerce";
-import { FAQ, policies, Contact } from "./Info";
+import { Contact } from "./Info";
 import { Scroll } from "./Scroll";
-const Admin = dynamic(() => import("./Admin"));
-const nav = [
-  "home",
-  "shop",
-  "categories",
-  "new",
-  "offers",
-  "compare",
-  "contact",
-];
+const nav = Object.keys(paths);
 function Logo() {
   return (
     <Link className="logo" href="/">
-      <svg width="33" height="30" viewBox="0 0 34 30" fill="currentColor">
-        <path d="M1 2h32l-4 7H18L7 28H0L11 9H1zM22 12h7l-9 16h-7z" />
+      <svg aria-hidden="true" width="35" height="29" viewBox="0 0 40 30">
+        <path fill="#779464" d="M1 26C7 2 17 5 31 5L14 26Z" />
+        <path
+          fill="currentColor"
+          d="M10 26C21 19 20 2 39 2 34 23 28 27 10 26Z"
+        />
       </svg>
       TechHaven
     </Link>
   );
 }
 function Navigation({ page }: { page: string }) {
-  const { cart, show, data } = useShop();
+  const { show, data } = useShop();
   const [dark, set] = useState(false),
     [shrink, small] = useState(false);
   useEffect(() => {
@@ -55,7 +48,6 @@ function Navigation({ page }: { page: string }) {
     window.addEventListener("scroll", f);
     return () => window.removeEventListener("scroll", f);
   }, []);
-  const count = Object.values(cart).reduce((a, b) => a + b, 0);
   return (
     <header
       className={(shrink ? "mini " : "") + (page === "home" ? "" : "solid")}
@@ -72,17 +64,14 @@ function Navigation({ page }: { page: string }) {
         <Logo />
         <nav>
           {nav.map((k) => (
-            <Link
-              key={k}
-              onClick={(e) => {
-                if (k === "categories") {
-                  e.preventDefault();
-                  show("categories");
-                }
-              }}
-              href={route(k)}
-            >
-              {paths[k] || "Home"}
+            <Link key={k} href={route(k)}>
+              {(
+                {
+                  shop: "Catalog",
+                  contact: "Showroom",
+                  discover: "Discover",
+                } as Record<string, string>
+              )[k] || paths[k]}
               {page === k && <motion.i layoutId="active" />}
             </Link>
           ))}
@@ -95,16 +84,6 @@ function Navigation({ page }: { page: string }) {
           >
             <Search />
           </Button>
-          <Link aria-label="Wishlist" href={route("saved")} className="desktop">
-            <Heart />
-          </Link>
-          <Link
-            aria-label="Account"
-            href={route("account")}
-            className="desktop"
-          >
-            <UserRound />
-          </Link>
           <Button
             variant="icon"
             aria-label="Toggle theme"
@@ -116,23 +95,6 @@ function Navigation({ page }: { page: string }) {
             }}
           >
             {dark ? <Sun /> : <Moon />}
-          </Button>
-          <Button
-            variant="icon"
-            aria-label="Bag"
-            className="relative"
-            onClick={() => show("cart")}
-          >
-            <ShoppingBag />
-            {count > 0 && (
-              <motion.small
-                initial={{ scale: 0.6 }}
-                animate={{ scale: 1 }}
-                key={count}
-              >
-                {count}
-              </motion.small>
-            )}
           </Button>
         </div>
       </div>
@@ -185,14 +147,20 @@ function Overlay() {
                   </Dialog.Close>
                 </div>
                 {drawer === "menu" &&
-                  [...nav, "saved", "account", "brands", "admin"].map((k) => (
+                  nav.map((k) => (
                     <Link
                       className="block text-xl py-2"
                       key={k}
                       onClick={() => show("")}
                       href={route(k)}
                     >
-                      {paths[k] || "Home"}
+                      {(
+                        {
+                          shop: "Catalog",
+                          contact: "Showroom",
+                          discover: "Discover",
+                        } as Record<string, string>
+                      )[k] || paths[k]}
                     </Link>
                   ))}
                 {wide && <Categories compact />}
@@ -202,7 +170,7 @@ function Overlay() {
                       onSubmit={(e) => {
                         e.preventDefault();
                         show("");
-                        router.push(route("shop", { q }));
+                        router.push(route("discover", { q }));
                       }}
                     >
                       <input
@@ -233,14 +201,14 @@ function Overlay() {
                       ))}
                     <Link
                       className="accent"
-                      href={route("shop", { q })}
+                      href={route("discover", { q })}
                       onClick={() => show("")}
                     >
                       See results →
                     </Link>
                   </>
                 )}
-                {drawer === "cart" && <Cart />}
+
                 {drawer === "filters" && (
                   <form
                     className="space-y-5"
@@ -291,25 +259,13 @@ function Overlay() {
 function Content({ page }: { page: string }) {
   const params = useSearchParams(),
     router = useRouter();
-  const { data, saved, compare, show } = useShop();
+  const { data, show } = useShop();
   const all = data!.products;
   const sku = params.get("sku") || undefined;
-  if (page === "admin") return <Admin />;
-  if (page === "account") return <Account />;
   if (page === "categories") return <Categories />;
   if (page === "brands") return <Brands />;
-  if (page === "faq") return <FAQ />;
   if (page === "contact") return <Contact item={sku} />;
-  if (page === "cart" || page === "checkout")
-    return (
-      <Cart
-        checkout={page === "checkout"}
-        sku={page === "checkout" ? sku : undefined}
-      />
-    );
-  if (Object.hasOwn(policies, page))
-    return <p className="panel">{policies[page][1]}</p>;
-  if (page === "product") {
+  if (page === "discover" && sku) {
     const p = all.find((x) => x.sku === sku);
     return p ? (
       <>
@@ -345,23 +301,33 @@ function Content({ page }: { page: string }) {
     sort = params.get("sort");
   const rows = all.filter(
     (p) =>
-      (page !== "saved" || saved.includes(p.sku)) &&
-      (page !== "compare" || compare.includes(p.sku)) &&
       (page !== "offers" || p.price < p.mrp) &&
       (!params.get("max") || p.price <= Number(params.get("max"))) &&
       (!params.get("brand") || params.get("brand") === p.brand) &&
       (!params.get("category") || params.get("category") === p.category) &&
-      [title(p), p.sku, p.category, p.description]
+      [title(p), p.sku, p.category, p.description, p.a, p.b]
         .join(" ")
         .toLowerCase()
         .includes(q),
   );
-  if (page === "new") rows.reverse();
+
   if (sort === "asc") rows.sort((a, b) => a.price - b.price);
   if (sort === "desc") rows.sort((a, b) => b.price - a.price);
   if (sort === "stock") rows.sort((a, b) => b.stock - a.stock);
   return (
     <>
+      {page === "discover" && (
+        <form className="mb-6 flex gap-2" action="/">
+          <input type="hidden" name="page" value="discover" />
+          <input
+            name="q"
+            defaultValue={params.get("q") || ""}
+            placeholder="Search products, brands or specifications"
+            aria-label="Search catalog"
+          />
+          <Button>Search</Button>
+        </form>
+      )}
       <div className="flex flex-wrap gap-3 items-center mb-6">
         <Button variant="outline" onClick={() => show("filters")}>
           <SlidersHorizontal size={16} /> Filters
@@ -386,12 +352,7 @@ function Content({ page }: { page: string }) {
           {rows.length} products {q && " · " + q}
         </small>
       </div>
-      {page === "compare" && !rows.length && (
-        <p className="mb-4">
-          Use the two arrows on a product to compare up to four items.
-        </p>
-      )}
-      <Grid rows={rows} compare={page === "compare"} />
+      <Grid rows={rows} />
     </>
   );
 }
@@ -402,9 +363,8 @@ export default function Store({
 }) {
   const params = useSearchParams();
   const page = params.get("page") || "home";
-  const { data, failed, refresh, show, toast } = useShop();
+  const { data, failed, refresh, show } = useShop();
   useEffect(() => {
-    useShop.persist.rehydrate();
     refresh();
   }, [refresh]);
   useEffect(() => {
@@ -438,8 +398,24 @@ export default function Store({
         {page === "home" ? (
           <Home featured={featured} />
         ) : (
-          <div className="wrap inner">
-            {label && <h1>{label}</h1>}
+          <div className="wrap inner" data-view={page}>
+            {label && (
+              <div className="pageBanner">
+                <img
+                  alt=""
+                  src={
+                    "/sage-" +
+                    (page === "contact" || page === "brands"
+                      ? "space"
+                      : page === "categories" || page === "discover"
+                        ? "capture"
+                        : "quiet") +
+                    ".webp"
+                  }
+                />
+                <h1>{label}</h1>
+              </div>
+            )}
             <Content page={page} />
           </div>
         )}
@@ -448,16 +424,7 @@ export default function Store({
         <div className="wrap">
           <Logo />
           <div className="flex flex-wrap gap-5 my-6">
-            {[
-              "about",
-              "contact",
-              "faq",
-              "shipping",
-              "returns",
-              "privacy",
-              "terms",
-              "admin",
-            ].map((k) => (
+            {nav.map((k) => (
               <Link href={route(k)} key={k}>
                 {paths[k]}
               </Link>
@@ -466,15 +433,12 @@ export default function Store({
           <small>
             TechHaven ·{" "}
             {data?.demo
-              ? "Preview catalog, pricing and stock · Data resets on server restart"
-              : "Showroom collection"}
+              ? "Sample products, pricing and availability"
+              : "Electronics showroom"}
           </small>
         </div>
       </footer>
       {data && <Overlay />}
-      <div role="status" className={toast ? "toast" : ""}>
-        {toast}
-      </div>
     </MotionConfig>
   );
 }

@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
-import { ArrowUpRight, ArrowDown, ArrowRight, Headphones } from "lucide-react";
+import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { useShop } from "./state";
 import { Grid } from "./Products";
 import { route, title, money, product } from "../lib/shared";
 import { Visit } from "./Info";
-import { Button } from "./ui/button";
+
 export function Categories({ compact = false }: { compact?: boolean }) {
   const { data, show } = useShop();
   const categories = [...new Set(data!.products.map((p) => p.category))];
@@ -41,15 +41,25 @@ function Heading({ children, page }: { children: string; page: string }) {
   );
 }
 export function Brands() {
+  const rows = useShop((s) => s.data!.products);
   return (
     <div className="brands">
-      {[...new Set(useShop((s) => s.data!.products).map((p) => p.brand))].map(
-        (b) => (
-          <Link key={b} href={route("shop", { brand: b })}>
-            {b}
+      {[...new Set(rows.map((p) => p.brand))].map((brand) => {
+        const products = rows.filter((p) => p.brand === brand);
+        return (
+          <Link key={brand} href={route("shop", { brand })}>
+            <img alt="" src={"/" + products[0].image} />
+            <div>
+              {brand}
+              <small>
+                {products.length}{" "}
+                {products.length === 1 ? "product" : "products"}
+              </small>
+            </div>
+            <ArrowUpRight />
           </Link>
-        ),
-      )}
+        );
+      })}
     </div>
   );
 }
@@ -58,7 +68,7 @@ export function Home({
 }: {
   featured?: import("../lib/catalog").Product;
 }) {
-  const { data, send, busy } = useShop();
+  const { data } = useShop();
   const rows = data?.products ?? [],
     p = rows.find((x) => x.sku === "TH-101") || rows[0] || featured;
   if (!p) return <p>Catalog is empty.</p>;
@@ -67,13 +77,13 @@ export function Home({
   const deals = rows.filter((x) => x.mrp > x.price);
   return (
     <>
-      <Hero p={p} />
+      <Hero />
       {data && (
         <>
           <div className="wrap" id="discover">
             <Heading page="categories">Shop by category</Heading>
             <Categories />
-            <Heading page="shop">Trending now</Heading>
+            <Heading page="shop">Product highlights</Heading>
             <Grid rows={rows.slice(0, 4)} />
           </div>
           <section className="story">
@@ -88,15 +98,8 @@ export function Home({
                     <small>0{i + 1} / 05</small>
                     <h2>{v}</h2>
                     {i === 4 && (
-                      <Link
-                        className="btn primary mt-4"
-                        href={
-                          p.stock
-                            ? route("checkout", { sku: p.sku })
-                            : product(p)
-                        }
-                      >
-                        {p.stock ? "Buy now" : "View details"}
+                      <Link className="btn primary mt-4" href={product(p)}>
+                        View details
                       </Link>
                     )}
                   </div>
@@ -122,7 +125,7 @@ export function Home({
                 );
               })}
             </div>
-            <Heading page="new">New arrivals</Heading>
+            <Heading page="discover">Explore the catalog</Heading>
             <Grid rows={rows.slice(-4).reverse()} />
             {!!deals.length && (
               <section className="promo section">
@@ -135,7 +138,7 @@ export function Home({
                 </Link>
               </section>
             )}
-            <Heading page="shop">Bestsellers</Heading>
+            <Heading page="shop">Featured products</Heading>
             <div className="best">
               {rows.slice(0, 4).map((x, i) => (
                 <Link key={x.sku} href={product(x)}>
@@ -147,63 +150,11 @@ export function Home({
                 </Link>
               ))}
             </div>
-            <div className="panel section flex flex-wrap gap-5 justify-between items-center">
-              <div>
-                <h2>Side by side.</h2>
-                <p className="muted mt-2">
-                  Select the compare icon on up to four products.
-                </p>
-              </div>
-              <Link href={route("compare")} className="btn outlineBtn">
-                Compare products →
-              </Link>
-            </div>
             <Heading page="brands">Shop by brand</Heading>
             <Brands />
-            <div className="section grid md:grid-cols-2 gap-5">
+            <div className="section">
               <Visit />
-              <section className="panel">
-                <h3>Verified customer reviews</h3>
-                {data!.reviews.length ? (
-                  data!.reviews.slice(-3).map((r, i) => (
-                    <p className="mt-4" key={i}>
-                      ★ {r.rating} · {rows.find((x) => x.sku === r.sku)?.model}{" "}
-                      — {r.comment}
-                    </p>
-                  ))
-                ) : (
-                  <p className="muted mt-4">
-                    Reviews appear after customers collect and review their
-                    orders.
-                  </p>
-                )}
-              </section>
             </div>
-            <form
-              className="section panel flex flex-wrap gap-4 items-center"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const f = e.currentTarget;
-                if (
-                  await send(
-                    { op: "subscribe", email: new FormData(f).get("email") },
-                    data!.demo ? "Saved for this demo session" : "Subscribed",
-                  )
-                )
-                  f.reset();
-              }}
-            >
-              <h3 className="mr-auto">News and product releases</h3>
-              <input
-                className="max-w-sm"
-                name="email"
-                type="email"
-                required
-                placeholder="Email address"
-                aria-label="Newsletter email"
-              />
-              <Button disabled={busy}>Subscribe</Button>
-            </form>
           </div>
         </>
       )}
@@ -211,64 +162,62 @@ export function Home({
   );
 }
 
-export function Hero({ p }: { p: import("../lib/catalog").Product }) {
-  const hero = p.sku === "TH-101" ? "/studio.webp" : "/" + p.image;
+const campaigns = [
+  {
+    name: "quiet",
+    line: "Find your",
+    end: "quiet.",
+    description: "Noise cancelling headphones for a more focused everyday.",
+    q: "headphones",
+    alt: "Sage headphones floating above a stone plinth",
+  },
+  {
+    name: "capture",
+    line: "Capture",
+    end: "more.",
+    description: "Powerful cameras for every adventure.",
+    q: "Cameras",
+    alt: "Camera on a rock against a mountain landscape",
+  },
+  {
+    name: "space",
+    line: "Fill",
+    end: "your space.",
+    description: "Immersive sound for life at home.",
+    q: "speaker",
+    alt: "Woven green speaker in a sunlit room",
+  },
+];
+export function Hero() {
   return (
-    <section className="hero">
-      <div className="aura" />
-      <div className="heroInner wrap">
-        <div className="intro">
-          <div className="eyebrow flex items-center gap-3">
-            <span className="signal" />
-            The sound collection
-          </div>
-          <h1>
-            <span>Sound in</span>
-            <span>
-              pure <em>form.</em>
-            </span>
-          </h1>
-          <p>
-            {title(p)}. {p.description}
-          </p>
-          <div className="actions flex flex-wrap gap-3">
-            <Link
-              href={route("shop", { category: p.category })}
-              className="btn primary"
-            >
-              Shop collection <ArrowRight size={18} />
-            </Link>
-            <Link className="btn outlineBtn" href={product(p)}>
-              Explore product <ArrowUpRight size={17} />
-            </Link>
-          </div>
-        </div>
-        <div className="art">
-          <div className="orbit" />
-          <img
-            src={hero}
-            fetchPriority="high"
-            alt={title(p)}
-            className="heroImage"
-          />
-          <div className="shadowOval" />
-        </div>
-        <div className="heroFoot">
-          <a
-            href="#discover"
-            className="flex gap-3 items-center text-xs uppercase tracking-widest"
+    <section className="sageGrid" aria-label="Featured collections">
+      {campaigns.map(({ name, line, end, description, q, alt }, i) => {
+        const Heading = i === 0 ? "h1" : "h2";
+        return (
+          <Link
+            key={name}
+            href={route("shop", { q })}
+            className={"campaign " + name}
+            aria-label={"Explore " + q.toLowerCase()}
           >
-            <ArrowDown size={16} />
-            Scroll to explore
-          </a>
-          <Link className="flex gap-3 items-center" href={product(p)}>
-            <Headphones size={19} />
-            <b>{title(p)}</b>
-            <span>{money(p.price)}</span>
-            <ArrowUpRight size={17} />
+            <img
+              className="campaignPhoto"
+              fetchPriority={i === 0 ? "high" : "auto"}
+              src={"/sage-" + name + ".webp"}
+              alt={alt}
+            />
+            <div className="campaignCopy">
+              <Heading>
+                {line}
+                <br />
+                {end}
+              </Heading>
+              <p>{description}</p>
+              <span>Explore catalog</span>
+            </div>
           </Link>
-        </div>
-      </div>
+        );
+      })}
     </section>
   );
 }

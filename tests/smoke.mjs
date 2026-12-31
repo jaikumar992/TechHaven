@@ -6,12 +6,11 @@ const post = (endpoint, body) => fetch(base + endpoint, {
 });
 const state = await (await fetch(base+'store')).json();
 assert.equal(state.demo,true,"This test only runs on demo data.");
-assert.equal(state.admin,false);
-assert.deepEqual(state.orders,[]);
+assert.deepEqual(Object.keys(state).sort(),["demo","products","settings"]);
 const products = await (await fetch(base+'products')).json();
 assert.ok(products.length>0);
-assert.equal((await post("store",{op:"settings",notice:"test"})).status,401);
-assert.equal((await post("store",{op:"order",cart:{},phone:""})).status,401);
+assert.equal((await post("store",{op:"settings",notice:"test"})).status,405);
+assert.equal((await post("store",{op:"order",cart:{},phone:""})).status,405);
 assert.equal((await post("enquiries",{})).status,422);
 assert.equal((await post("enquiries",{name:"Test",email:"demo@example.com",message:"Stock check"})).status,201);
 console.log("Local catalog, guest access and enquiry tests passed.");
