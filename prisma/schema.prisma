@@ -1,0 +1,51 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+}
+model products {
+ sku String @id
+ category String
+ brand String
+ model String
+ price Int
+ mrp Int
+ stock Int
+ a String
+ b String
+ description String
+ image String
+}
+model accounts {
+ email String @id
+ name String
+ digest String
+}
+model purchases {
+ id String @id
+ email String
+ items String
+ total Int
+ status String
+ created String
+ phone String
+}
+model coupons {
+ code String @id
+ percent Int
+}
+model subscribers {
+ email String @id
+}
+model settings {
+ id String @id
+ value String
+}
+model reviews {
+ sku String
+ email String
+ rating Int
+ comment String
+ @@id([sku,email])
+}

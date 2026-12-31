@@ -1,0 +1,17 @@
+// Run only against an isolated local demo server.
+import assert from "node:assert/strict";
+const base = "http://127.0.0.1:3000/api/";
+const post = (endpoint, body) => fetch(base + endpoint, {
+  method:"POST", headers:{"Content-Type":"application/json"},body:JSON.stringify(body)
+});
+const state = await (await fetch(base+'store')).json();
+assert.equal(state.demo,true,"This test only runs on demo data.");
+assert.equal(state.admin,false);
+assert.deepEqual(state.orders,[]);
+const products = await (await fetch(base+'products')).json();
+assert.ok(products.length>0);
+assert.equal((await post("store",{op:"settings",notice:"test"})).status,401);
+assert.equal((await post("store",{op:"order",cart:{},phone:""})).status,401);
+assert.equal((await post("enquiries",{})).status,422);
+assert.equal((await post("enquiries",{name:"Test",email:"demo@example.com",message:"Stock check"})).status,201);
+console.log("Local catalog, guest access and enquiry tests passed.");
