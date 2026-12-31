@@ -1,107 +1,73 @@
 "use client";
 import { useEffect } from "react";
+import { useReducedMotion } from "motion/react";
 export function Scroll({ page }: { page: string }) {
+  const reduced = useReducedMotion();
   useEffect(() => {
-    let gone = false,
-      cleanup = () => {};
-    if (
-      page === "admin" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
+    if (reduced || matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
-    const launch = () => {
-      Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-        import("lenis"),
-      ]).then(([{ gsap }, { ScrollTrigger }, { default: Lenis }]) => {
-        if (gone) return;
-        gsap.registerPlugin(ScrollTrigger);
-        const lenis = new Lenis({
-          autoRaf: false,
-          anchors: true,
-          syncTouch: false,
-          prevent: (node) => node.hasAttribute("data-lenis-prevent"),
-        });
-        const tick = (time: number) => lenis.raf(time * 1000);
-        gsap.ticker.add(tick);
-        lenis.on("scroll", ScrollTrigger.update);
-        const mm = gsap.matchMedia();
-        const ctx = gsap.context(() => {
-          gsap.to(".progress", {
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: { start: 0, end: "max", scrub: true },
-          });
-          if (page !== "home") return;
-          if (!document.querySelector(".story")) return;
-          document.querySelectorAll(".products,.cat,.section").forEach((el) => {
-            gsap.from(el.children, {
-              y: 20,
-              stagger: 0.065,
-              duration: 0.6,
-              scrollTrigger: { trigger: el, start: "top 96%", once: true },
-            });
-          });
-          mm.add("(min-width: 1024px)", () => {
-            const steps = gsap.utils.toArray<HTMLElement>(".step");
-            gsap.set(steps.slice(1), { autoAlpha: 0, y: 24 });
-            const tl = gsap.timeline({
-              scrollTrigger: {
-                trigger: ".story",
-                start: "top top",
-                end: "+=230%",
-                pin: true,
-                scrub: 0.45,
-              },
-            });
-            steps.slice(1).forEach((el, i) => {
-              tl.to(steps[i], { autoAlpha: 0, y: -20, duration: 0.3 }, i + 0.3)
-                .to(el, { autoAlpha: 1, y: 0, duration: 0.3 }, i + 0.65)
-                .to(
-                  ".storyScene img",
-                  {
-                    xPercent: i % 2 ? 0 : -16,
-                    scale: i === 1 ? 1.12 : 0.92,
-                    rotation: i % 2 ? -4 : 4,
-                    duration: 0.8,
-                  },
-                  i + 0.15,
-                )
-                .to(
-                  ".story",
-                  {
-                    backgroundColor: [
-                      "#263d2b",
-                      "#415638",
-                      "#253b30",
-                      "#13251b",
-                    ][i],
-                  },
-                  i + 0.2,
-                );
-            });
-          });
-        });
-        ScrollTrigger.refresh();
-        cleanup = () => {
-          mm.revert();
-          ctx.revert();
-          gsap.ticker.remove(tick);
-          lenis.destroy();
-        };
+    let done = false,
+      dispose = () => {};
+    Promise.all([
+      import("gsap"),
+      import("gsap/ScrollTrigger"),
+      import("lenis"),
+    ]).then(([{ gsap }, { ScrollTrigger }, { default: Lenis }]) => {
+      if (done) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const lenis = new Lenis({
+        lerp: 0.12,
+        smoothWheel: true,
+        syncTouch: false,
+        anchors: true,
+        prevent: (node) => node.hasAttribute("data-lenis-prevent"),
       });
-    };
-    const start = () => {
-      window.removeEventListener("scroll", start);
-      launch();
-    };
-    window.addEventListener("scroll", start, { once: true, passive: true });
+      const tick = (t: number) => lenis.raf(t * 1000);
+      gsap.ticker.add(tick);
+      lenis.on("scroll", ScrollTrigger.update);
+      const context = gsap.context(() => {
+        gsap.to(".progress", {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: { start: 0, end: "max", scrub: true },
+        });
+        if (page === "home" && document.querySelector(".heroArt"))
+          gsap.to(".heroArt", {
+            yPercent: 5,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".powerHero",
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.4,
+            },
+          });
+      });
+      const observer = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            observer.unobserve(e.target);
+            e.target.classList.add("arrive");
+          }),
+        { rootMargin: "0px 0px -4% 0px" },
+      );
+      document
+        .querySelectorAll(
+          ".card,.departments a,.brands a,.spotlight,.railTitle",
+        )
+        .forEach((el) => observer.observe(el));
+      dispose = () => {
+        observer.disconnect();
+        context.revert();
+        gsap.ticker.remove(tick);
+        lenis.destroy();
+      };
+    });
     return () => {
-      window.removeEventListener("scroll", start);
-      gone = true;
-      cleanup();
+      done = true;
+      dispose();
     };
-  }, [page]);
+  }, [page, reduced]);
   return <div className="progress" />;
 }

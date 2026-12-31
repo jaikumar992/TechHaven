@@ -18,7 +18,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { paths, route, title, product } from "../lib/shared";
 import { useShop } from "./state";
 import { Button } from "./ui/button";
-import { Home, Categories, Brands } from "./Home";
+import { Home, Categories, Brands, Showcase } from "./Home";
 import { Details, Grid } from "./Products";
 import { Contact } from "./Info";
 import { Scroll } from "./Scroll";
@@ -26,20 +26,13 @@ const nav = Object.keys(paths);
 function Logo() {
   return (
     <Link className="logo" href="/">
-      <svg aria-hidden="true" width="35" height="29" viewBox="0 0 40 30">
-        <path fill="#779464" d="M1 26C7 2 17 5 31 5L14 26Z" />
-        <path
-          fill="currentColor"
-          d="M10 26C21 19 20 2 39 2 34 23 28 27 10 26Z"
-        />
-      </svg>
-      TechHaven
+      TECH<span>HAVEN</span>
     </Link>
   );
 }
 function Navigation({ page }: { page: string }) {
   const { show, data } = useShop();
-  const [dark, set] = useState(false),
+  const [dark, set] = useState(true),
     [shrink, small] = useState(false);
   useEffect(() => {
     set(document.documentElement.dataset.theme === "dark");
@@ -64,7 +57,11 @@ function Navigation({ page }: { page: string }) {
         <Logo />
         <nav>
           {nav.map((k) => (
-            <Link key={k} href={route(k)}>
+            <Link
+              key={k}
+              aria-current={page === k ? "page" : undefined}
+              href={route(k)}
+            >
               {(
                 {
                   shop: "Catalog",
@@ -90,7 +87,7 @@ function Navigation({ page }: { page: string }) {
             onClick={() => {
               const theme = dark ? "light" : "dark";
               document.documentElement.dataset.theme = theme;
-              localStorage.theme = theme;
+              localStorage.emeraldTheme = theme;
               set(!dark);
             }}
           >
@@ -146,6 +143,7 @@ function Overlay() {
                     <X />
                   </Dialog.Close>
                 </div>
+                {drawer === "collection" && <Showcase />}
                 {drawer === "menu" &&
                   nav.map((k) => (
                     <Link
@@ -388,7 +386,11 @@ export default function Store({
   return (
     <MotionConfig reducedMotion="user">
       <Navigation page={page} />
-      {data ? <Scroll page={page} /> : <div className="progress" />}
+      {data ? (
+        <Scroll key={params.toString()} page={page} />
+      ) : (
+        <div className="progress" />
+      )}
       <motion.main
         key={params.toString()}
         initial={page === "home" ? false : { opacity: 0.85 }}
@@ -404,12 +406,17 @@ export default function Store({
                 <img
                   alt=""
                   src={
-                    "/sage-" +
-                    (page === "contact" || page === "brands"
-                      ? "space"
-                      : page === "categories" || page === "discover"
-                        ? "capture"
-                        : "quiet") +
+                    "/emerald/" +
+                    ((
+                      {
+                        shop: 6,
+                        categories: 9,
+                        contact: 7,
+                        brands: 2,
+                        discover: 5,
+                        offers: 1,
+                      } as Record<string, number>
+                    )[page] || 6) +
                     ".webp"
                   }
                 />

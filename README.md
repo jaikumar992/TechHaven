@@ -21,3 +21,11 @@ Use Node.js 24 and run npm install followed by npm run dev. On Windows you can a
 ## Database
 
 Keep previous database records intact. For a fresh PostgreSQL preview database run 001.sql and 002.sql. The previous schema is retained for compatibility. Set DATABASE_URL in .env.local and provide confirmed showroom information in the settings table under address, hours, contact and notice. SITE_URL supplies the canonical origin for the sitemap. Replace sample catalog data before launch. The public store and product endpoints are read-only. The only form submission is POST /api/enquiries. No checkout, accounts or staff dashboard are exposed.
+
+## Emerald Gloss preview
+
+The default theme is deep emerald with lime accents. The theme switch remembers a light-mode preference. The homepage collection player cycles through product images and can be paused or advanced manually. Reduced motion disables autoplay, decorative movement and smooth wheel interpolation. Native touch scrolling remains available.
+
+The local preview and database-free Vercel catalog contain 50 illustrative products. A fresh demo database gets all 50 through 001.sql. For a previous demo database with the original 11 products, 003-demo-products.sql adds 39 sample listings, skipping conflicting keys. Never run the sample script against a live business inventory. No database is modified by a Git push alone.
+
+Campaign art and new product illustrations in public/emerald are AI-generated. Check imagery, inventory, prices and specifications against actual merchandise before release. The Caveat typeface ships with its license in the same directory.

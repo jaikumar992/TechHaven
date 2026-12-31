@@ -13,7 +13,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{document.documentElement.dataset.theme=localStorage.theme||'light'}catch{}",
+              "try{document.documentElement.dataset.theme=localStorage.emeraldTheme||'dark'}catch{}",
           }}
         />
         {children}
