@@ -1,22 +1,27 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/manrope";
-import "./tailwind.css";
+import "./global.css";
+import { Shell } from "../components/Shell";
+import { Footer } from "../components/Store";
+import { site } from "../lib/site";
 export const metadata = {
-  title: "TechHaven — Electronics & showroom",
+  metadataBase: new URL(site),
+  title: {
+    default: "TechHaven | Electronics showroom",
+    template: "%s | TechHaven",
+  },
   description:
-    "Explore headphones, phones and computers. Discover product specifications, offers and showroom information.",
+    "Explore phones, laptops, audio, cameras and gaming equipment at TechHaven.",
+  openGraph: { images: ["/hero.webp"] },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <body>
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{document.documentElement.dataset.theme=localStorage.emeraldTheme||'dark'}catch{}",
-          }}
-        />
-        {children}
+        <Shell>
+          <main>{children}</main>
+          <Footer />
+        </Shell>
       </body>
     </html>
   );

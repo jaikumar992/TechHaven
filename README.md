@@ -1,31 +1,21 @@
-# TechHaven storefront
+# TechHaven
 
-This branch exposes seven public views through the Next.js App Router. Navigation uses the page query parameter. The homepage is also available at the root.
+Next.js App Router, React, TypeScript, Tailwind, Motion, Lenis, GSAP and Prisma. Requires Node 24.x. Run commands at repository root.
 
-| View | Local path |
-| --- | --- |
-| Homepage | / |
-| Showroom information and enquiries | /?page=contact |
-| Product catalog | /?page=shop |
-| Categories | /?page=categories |
-| Brands | /?page=brands |
-| Offers | /?page=offers |
-| Product discovery | /?page=discover |
+## Local development
 
-Search and product details share Product Discovery. For example, use /?page=discover&q=pulse or /?page=discover&sku=TH-101. Category and brand links filter the catalog.
+Run `npm ci` then `npm run dev`. Open http://127.0.0.1:3000. Windows users can also use Start.bat on a clean checkout. Stop the dev server before production testing. Run `npm run typecheck`, `npm run build`, then `npm start`. Run `node tests/smoke.mjs` from another terminal with the server running.
 
-## Local preview
+No credentials required to preview. With no database, local dev submissions are temporary and disappear on restart. Production and Vercel return 503 until storage is configured. No email is sent.
 
-Use Node.js 24 and run npm install followed by npm run dev. On Windows you can also use Start.bat. Open http://127.0.0.1:3000 and leave the server running. Use npm run build and npm start to preview production. The sample catalog uses the existing SQL seed. Local demo enquiries disappear when the server restarts.
+## Vercel
 
-## Database
+Use the existing GitHub integration with main, root directory ./, Next.js preset, Node 24.x, npm ci, npm run build and default output. Remove any stale custom output override. Keep existing secrets private. Check the deployment commit and build logs. Set SITE_URL to your canonical HTTPS origin or allow the Vercel production hostname fallback. Set public showroom fields and full HTTPS social URLs from .env.example before building. Redeploy after configuration changes.
 
-Keep previous database records intact. For a fresh PostgreSQL preview database run 001.sql and 002.sql. The previous schema is retained for compatibility. Set DATABASE_URL in .env.local and provide confirmed showroom information in the settings table under address, hours, contact and notice. SITE_URL supplies the canonical origin for the sitemap. Replace sample catalog data before launch. The public store and product endpoints are read-only. The only form submission is POST /api/enquiries. No checkout, accounts or staff dashboard are exposed.
+For forms, connect PostgreSQL with DATABASE_URL or POSTGRES_URL in Vercel. Use separate preview and production databases. Back up and inspect existing schemas first. Run 001.sql, 002.sql and 003.sql in order in the database SQL editor. These scripts create missing tables and indexes only. They do not sync incompatible schemas or update inventory. Builds generate the Prisma client and never run migrations. Test the forms and verify rows in enquiries and subscribers. For local testing copy .env.example to .env.local.
 
-## Emerald Gloss preview
+## Scope
 
-The default theme is deep emerald with lime accents. The theme switch remembers a light-mode preference. The homepage collection player cycles through product images and can be paused or advanced manually. Reduced motion disables autoplay, decorative movement and smooth wheel interpolation. Native touch scrolling remains available.
+Edit lib/catalog.ts for categories, models, demo prices, offers, ratings, availability, banners and category ordering. Artwork lives in public. This version reads its catalog from code, independent of any legacy database inventory. Cart and wishlist use browser storage. Account, order and persistent basket tables are reserved for later integrations. Checkout only reviews items and opens an enquiry. No payment, authentication, admin console or order submission. Verify all marketing claims, model specs, stock, product and showroom artwork, privacy and terms with the client before launch. Add abuse controls and email delivery before public campaigns.
 
-The local preview and database-free Vercel catalog contain 50 illustrative products. A fresh demo database gets all 50 through 001.sql. For a previous demo database with the original 11 products, 003-demo-products.sql adds 39 sample listings, skipping conflicting keys. Never run the sample script against a live business inventory. No database is modified by a Git push alone.
-
-Campaign art and new product illustrations in public/emerald are AI-generated. Check imagery, inventory, prices and specifications against actual merchandise before release. The Caveat typeface ships with its license in the same directory.
+GET /api/products, /api/categories, /api/brands and /api/search?q=audio return JSON arrays. POST JSON to /api/newsletter with email or /api/enquiries with name, email, message and optional phone and subject. Success returns 201 with a local flag. Failures return an error field and 4xx or 503. Keep secrets out of NEXT_PUBLIC variables.

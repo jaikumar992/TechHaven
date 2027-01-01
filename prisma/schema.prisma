@@ -5,6 +5,11 @@ datasource db {
  provider = "postgresql"
 }
 model products {
+ categoryRef categories @relation(fields:[category],references:[name])
+ brandRef brands @relation(fields:[brand],references:[name])
+ cartEntries cart_items[]
+ favorites wishlist_items[]
+ @@index([category,brand])
  sku String @id
  category String
  brand String
@@ -18,11 +23,16 @@ model products {
  image String
 }
 model accounts {
+ cart cart_items[]
+ wishlist wishlist_items[]
+ orders purchases[]
  email String @id
  name String
  digest String
 }
 model purchases {
+ customer accounts @relation(fields:[email],references:[email])
+ @@index([email,created])
  id String @id
  email String
  items String
@@ -48,4 +58,35 @@ model reviews {
  rating Int
  comment String
  @@id([sku,email])
+}
+model categories {
+ name String @id
+ items products[]
+}
+model brands {
+ name String @id
+ items products[]
+}
+model enquiries {
+ id String @id
+ name String
+ email String
+ message String
+ created_at DateTime @default(now())
+ @@index([created_at])
+}
+model cart_items {
+ email String
+ sku String
+ quantity Int
+ user accounts @relation(fields:[email],references:[email])
+ item products @relation(fields:[sku],references:[sku])
+ @@id([email,sku])
+}
+model wishlist_items {
+ email String
+ sku String
+ user accounts @relation(fields:[email],references:[email])
+ item products @relation(fields:[sku],references:[sku])
+ @@id([email,sku])
 }
