@@ -169,58 +169,6 @@ sup {
 .menu {
   display: none;
 }
-.hero {
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 73% 45%, #0b1946, transparent 58%),
-    linear-gradient(130deg, #080b14, #030614);
-  border-bottom: 1px solid var(--line);
-}
-.stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: clamp(555px, 45vw, 750px);
-  perspective: 1400px;
-}
-.scene {
-  position: absolute;
-  right: -7%;
-  width: 65%;
-  pointer-events: none;
-  mask-image: radial-gradient(ellipse, #000 46%, transparent 72%);
-}
-.scene img {
-  width: 100%;
-  animation: float 7s ease-in-out infinite;
-}
-@keyframes float {
-  50% {
-    transform: perspective(1100px) rotateY(-6deg) translateY(-10px)
-      rotate(-2deg) scale(0.984);
-  }
-}
-.stage:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(#769ffb 1px, transparent 1.6px) 0 0/129px 105px,
-    radial-gradient(#8b5cf6 1px, transparent 1.8px) 0 0/201px 144px;
-  opacity: 0.32;
-  animation: drift 16s infinite alternate;
-}
-@keyframes drift {
-  to {
-    transform: translate(24px, -38px);
-    opacity: 0.6;
-  }
-}
-.intro {
-  position: relative;
-  padding: 55px 0 80px;
-  animation: enter 0.85s both;
-}
 .eyebrow,
 .scrollhint {
   font-size: 11px;
@@ -928,9 +876,5 @@ textarea {
 @media (prefers-reduced-motion: no-preference) {
   .page {
     animation: enter 0.32s both;
-  }
-  .hero {
-    background-size: 115% 100%;
-    animation: light 10s ease-in-out infinite alternate;
   }
 }

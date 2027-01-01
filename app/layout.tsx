@@ -1,6 +1,7 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/manrope";
 import "./global.css";
+import "./store.css";
 import { Shell } from "../components/Shell";
 import { Footer } from "../components/Store";
 import { site } from "../lib/site";
@@ -12,7 +13,7 @@ export const metadata = {
   },
   description:
     "Explore phones, laptops, audio, cameras and gaming equipment at TechHaven.",
-  openGraph: { images: ["/hero.webp"] },
+  openGraph: { images: ["/model0.webp"] },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

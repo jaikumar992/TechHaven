@@ -40,11 +40,11 @@ export const useBasket = () => useContext(context);
 export function Logo() {
   return (
     <Link className="logo" href="/">
-      <svg width="36" height="34" viewBox="0 0 36 34" aria-hidden="true">
-        <path fill="#3989ff" d="M0 3H35L31 10H20L9 31H1L12 10H0Z" />
-        <path fill="#a488ff" d="M23 13H31L22 31H14Z" />
+      <svg viewBox="0 0 36 34" width="34" aria-hidden>
+        <path fill="#a4ddcc" d="M0 3H35L31 10H20L9 31H1L12 10H0Z" />
+        <path fill="#e5f2f3" d="M23 13H31L22 31H14Z" />
       </svg>
-      TECHHAVEN
+      TechHaven
     </Link>
   );
 }
@@ -98,6 +98,10 @@ function Header() {
               onClick={() => set("Search")}
             >
               <Search />
+            </button>
+            <button className="headerSearch" onClick={() => set("Search")}>
+              <Search size={17} />
+              Search products
             </button>
             <Link
               className="icon"
@@ -226,7 +230,7 @@ function Effects() {
             yPercent: 6,
             ease: "none",
             scrollTrigger: {
-              trigger: ".hero",
+              trigger: ".launch",
               start: "top top",
               end: "bottom top",
               scrub: true,

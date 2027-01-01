@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import {
   Heart,
@@ -93,6 +94,37 @@ export function Card({ p }: { p: Product }) {
         </Link>
         {deal(p)}
         <Like p={p} />
+        <Dialog.Root>
+          <Dialog.Trigger className="peek">Quick view</Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className="veil" />
+            <Dialog.Content
+              className="drawer"
+              data-lenis-prevent
+              aria-describedby={undefined}
+            >
+              <div className="spread">
+                <Dialog.Title>{p.name}</Dialog.Title>
+                <Dialog.Close aria-label="Close preview" className="icon">
+                  ✕
+                </Dialog.Close>
+              </div>
+              <img
+                src={p.image}
+                alt={p.name}
+                style={{ height: "28vh", marginInline: "auto" }}
+              />
+              <Price p={p} />
+              <p>{p.description}</p>
+              <div className="row">
+                <Add p={p} />
+                <Dialog.Close asChild>
+                  <Link href={path(p)}>Full details →</Link>
+                </Dialog.Close>
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
       </div>
       <div className="cardInfo">
         <div className="spread">
@@ -139,7 +171,7 @@ export function Trending() {
   return (
     <section className="blockSection reveal">
       <div className="spread">
-        <h2>Trending now</h2>
+        <h2>Bestsellers</h2>
         <div className="row">
           <button
             aria-label="Previous products"

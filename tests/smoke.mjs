@@ -6,8 +6,8 @@ async function check(path, status = 200, opts) {
   return res;
 }
 const products = await (await check("/api/products")).json();
-assert.equal(new Set(products.map((p) => p.slug)).size, 40);
-assert.equal((await (await check("/api/categories")).json()).length, 7);
+assert.equal(new Set(products.map((p) => p.slug)).size, 50);
+assert.equal((await (await check("/api/categories")).json()).length, 8);
 for (const route of [
   "",
   "shop",

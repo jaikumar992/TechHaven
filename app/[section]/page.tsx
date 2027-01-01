@@ -46,7 +46,7 @@ export default async function Section({ params }: P) {
           <>
             <p>
               TechHaven connects online product discovery with an in-person
-              electronics showroom. Explore seven collections, save your
+              electronics showroom. Explore eight collections, save your
               favourites and send a shortlist to the team for advice.
             </p>
             <Showroom />

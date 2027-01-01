@@ -16,7 +16,11 @@ export function Categories() {
       {categories.map((x, i) => (
         <Link key={x} href={filtered("category", x)}>
           <img
-            src={"/devices/" + [1, 9, 17, 23, 28, 32, 39][i] + ".webp"}
+            src={
+              i === 7
+                ? "/model5.webp"
+                : "/devices/" + [1, 9, 17, 23, 28, 32, 39, 41][i] + ".webp"
+            }
             loading="lazy"
             alt=""
           />

@@ -6,6 +6,7 @@ export const categories = [
   "Smart TVs",
   "Cameras",
   "Accessories",
+  "Smartwatches",
 ];
 export const descriptions = [
   "Capture and connect",
@@ -15,6 +16,7 @@ export const descriptions = [
   "Home cinema",
   "Tell your story",
   "Power and precision",
+  "Track your day",
 ];
 export const featured = [17, 3, 9, 21, 34, 13, 5, 20];
 export const nav: Record<string, string> = {
@@ -23,12 +25,11 @@ export const nav: Record<string, string> = {
   "/categories": "Categories",
   "/brands": "Brands",
   "/offers": "Offers",
-  "/about": "About",
+  "/about": "Showroom",
   "/contact": "Contact",
 };
 export const shopConfig = {
-  announcement: "Welcome to TECHHAVEN  ·  Discover the future of technology",
-  hero: "THE FUTURE OF TECHNOLOGY IS HERE.",
+  announcement: "TECHHAVEN   •   Electronics showroom   ·   2027 collection",
   promo: "UPGRADE YOUR WORLD.",
   address: process.env.NEXT_PUBLIC_ADDRESS || "",
   hours: process.env.NEXT_PUBLIC_HOURS || "",
@@ -173,6 +174,16 @@ const rows: [number, string, string, number, string, string][] = [
     "Desktop productivity",
   ],
   [6, "Apple", "Magic Keyboard", 10900, "Keyboard", "Writing and editing"],
+  [7, "Apple", "Watch Series 10", 46900, "Smartwatch", "Daily activity"],
+  [7, "Samsung", "Galaxy Watch7", 29999, "Smartwatch", "Fitness tracking"],
+  [7, "Garmin", "Venu 3", 50990, "GPS watch", "Training"],
+  [7, "Google", "Pixel Watch 3", 39900, "Smartwatch", "Health tracking"],
+  [7, "OnePlus", "OnePlus Watch 3", 26999, "Smartwatch", "Everyday wear"],
+  [0, "Apple", "iPhone 17 Pro", 134900, "Smartphone", "Mobile photography"],
+  [0, "Samsung", "Galaxy S25 Plus", 99999, "Smartphone", "Travel"],
+  [2, "Sony", "WH-1000XM5", 29990, "Headphones", "Travel"],
+  [2, "Apple", "AirPods 4", 12900, "Earbuds", "Music"],
+  [3, "Sony", "DualSense", 5990, "Wireless controller", "Console gaming"],
 ];
 export const products = rows.map(([c, brand, model, price, type, use], i) => {
   const id = i + 1,
@@ -206,7 +217,21 @@ export const products = rows.map(([c, brand, model, price, type, use], i) => {
       " option for " +
       use.toLowerCase() +
       ". Ask the showroom about available configurations, compatibility and warranty before buying.",
-    image: "/devices/" + id + ".webp",
+    image:
+      id <= 40
+        ? "/devices/" + id + ".webp"
+        : [
+            "/model5.webp",
+            "/model5.webp",
+            "/model5.webp",
+            "/model5.webp",
+            "/model5.webp",
+            "/model1.webp",
+            "/devices/4.webp",
+            "/model0.webp",
+            "/model4.webp",
+            "/model3.webp",
+          ][id - 41],
   };
 });
 export type Product = (typeof products)[number];
